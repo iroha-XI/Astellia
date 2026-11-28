@@ -815,16 +815,16 @@ window.SITE = {
             familiar: { name: "은랑", image: "assets/y1-fam1.jpg", role: "1학년 사역마 · 은빛 늑대", power: "황금 마법" } },
           { name: "크리스", role: "1학년 · 화염 마법", image: "assets/y1-2.jpg", body: "",
             familiar: { name: "피닉스", image: "assets/y1-fam2.jpg", role: "1학년 사역마 · 불사조", power: "불과 활공" } },
-          { name: "바쿠야", role: "1학년 · 바람 마법사", image: "assets/y1-3.jpg", body: "",
+          { name: "바쿠야", role: "1학년 · 바람 마법", image: "assets/y1-3.jpg", body: "",
             familiar: { name: "미호", image: "assets/y1-fam3.jpg", role: "1학년 사역마 · 구미호", power: "매혹" } },
-          { name: "로즈", role: "1학년 · 치유 마법사", image: "assets/y1-4.jpg", body: "",
+          { name: "로즈", role: "1학년 · 치유 마법", image: "assets/y1-4.jpg", body: "",
             familiar: { name: "애쉬", image: "assets/y1-fam4.jpg", role: "1학년 사역마 · 뱀파이어", power: "혈마법" } },
-          { name: "엘리시아", role: "1학년 · 빛 마법사", image: "assets/y1-5.jpg", body: "",
+          { name: "엘리시아", role: "1학년 · 빛 마법", image: "assets/y1-5.jpg", body: "",
             familiar: { name: "라그나", image: "assets/y1-fam5.jpg", role: "1학년 사역마 · 드래곤", power: "브레스" } }
         ] },
         { label: "2학년", image: "assets/grade2.jpg", intro: "", items: [
           { name: "세리아", role: "2학년 · 빛 마법", image: "assets/y2-1.jpg", body: "",
-            familiar: { name: "백룡", image: "assets/y2-fam1.jpg", role: "2학년 사역마 · 수호신 용족", power: "광위" } },
+            familiar: { name: "백룡", image: "assets/y2-fam1.jpg", role: "2학년 사역마 · 수호신 용족", power: "광휘" } },
           { name: "카이", role: "2학년 · 번개 마법", image: "assets/y2-2.jpg", body: "",
             familiar: { name: "제르피아", image: "assets/y2-fam2.jpg", role: "2학년 사역마 · 수호신 용족", power: "천둥" } },
           { name: "유스티나", role: "2학년 · 신체강화 마법", image: "assets/y2-3.jpg", body: "",
@@ -909,6 +909,11 @@ window.SITE = {
   <script>
 /* 이 파일은 고치지 않아도 됩니다. 내용은 content.js 에서 바꾸세요. */
 (function () {
+  // 새로고침하면 항상 맨 위(입장 화면)에서 시작
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  if (location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  window.scrollTo(0, 0);
+  window.addEventListener("pageshow", () => window.scrollTo(0, 0));
   const S = window.SITE || {};
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) =>
