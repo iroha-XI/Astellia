@@ -637,6 +637,111 @@ a.plot:hover { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(201,161
   .plot-tags { font-size: 11px; }
 }
 
+/* 캐릭터 카드에 마우스를 올리면 금빛 테두리가 빛남 */
+.mage, .card, .plot { transition: transform .3s, box-shadow .35s, border-color .35s; }
+.mage:not(.locked):hover, .card:hover, .plot:hover,
+.mage:not(.locked):focus-within, .card:focus-within, .plot:focus-visible {
+  border-color: var(--gold-light);
+  box-shadow:
+    0 0 0 1px var(--gold-light),
+    0 0 14px 2px rgba(236,210,143,.55),
+    0 0 34px 6px rgba(201,161,74,.28),
+    inset 0 0 12px rgba(236,210,143,.18);
+  animation: goldpulse 1.8s ease-in-out infinite;
+}
+@keyframes goldpulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--gold-light), 0 0 16px 4px rgba(255,222,140,.65), 0 0 40px 10px rgba(201,161,74,.35), inset 0 0 14px rgba(255,222,140,.25); }
+  50%      { box-shadow: 0 0 0 2px #fff1c8, 0 0 26px 8px rgba(255,222,140,.9), 0 0 60px 18px rgba(201,161,74,.5), inset 0 0 22px rgba(255,222,140,.35); }
+}
+@media (hover: none) { .mage:hover, .card:hover, .plot:hover { animation: none; } }
+
+/* 인물 관계도 */
+.rels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.rel { position: relative; display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--gold); transition: transform .3s, box-shadow .35s, border-color .35s; }
+.rel:hover { border-color: var(--gold-light); animation: goldpulse 1.8s ease-in-out infinite; }
+.rel-img { position: relative; aspect-ratio: 16 / 9; background-size: cover; background-position: center; border-bottom: 1px solid var(--line); }
+.rel-name {
+  position: absolute; bottom: 12px; padding: 4px 14px; border-radius: 999px;
+  font-family: var(--font-serif); font-weight: 700; font-size: 14px; color: #fff;
+  background: rgba(6,14,30,.78); border: 1px solid var(--gold);
+}
+.rel-name.l { left: 12px; }
+.rel-name.r { right: 12px; }
+.rel-body { padding: 20px 22px 22px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.rel { cursor: pointer; }
+.rel-preview {
+  font-size: 14.5px; color: var(--muted); line-height: 1.85;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: calc(1.85em * 3);
+}
+.rel-more { margin-top: auto; padding-top: 14px; text-align: center; font-size: 12.5px; color: var(--gold-light); }
+.rel:hover .rel-more, .rel:focus-visible .rel-more { text-decoration: underline; }
+.rel:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+/* 관계도 확대 창 */
+body.modal-open { overflow: hidden; }
+.rel-modal {
+  position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(4,10,24,.82); backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity .3s ease;
+}
+.rel-modal[hidden] { display: none; }
+.rel-modal.show { opacity: 1; }
+.rel-dialog {
+  position: relative; width: min(880px, 100%); max-height: calc(100vh - 48px); overflow-y: auto;
+  background: #0f2142; border: 2px solid var(--gold);
+  box-shadow: 0 0 0 1px var(--gold-light), 0 0 40px rgba(201,161,74,.35), 0 30px 80px rgba(0,0,0,.5);
+  transform: scale(.92); transition: transform .3s ease;
+  scrollbar-width: thin; scrollbar-color: var(--gold) transparent;
+}
+.rel-modal.show .rel-dialog { transform: none; }
+.rel-dimg { position: relative; aspect-ratio: 21 / 8; max-height: 42vh; width: 100%; background-size: cover; background-position: center; border-bottom: 1px solid var(--line); }
+.rel-dbody { padding: 26px 32px 32px; }
+.rel-dbody .rel-title { font-size: 22px; margin-bottom: 18px; }
+.rel-dbody p { font-size: 15.5px; line-height: 1.95; color: var(--ink); margin-bottom: 14px; }
+.rel-close {
+  position: absolute; top: 12px; right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%;
+  border: 1.5px solid var(--gold); background: rgba(6,14,30,.85); color: var(--gold-light); font-size: 16px; cursor: pointer;
+}
+.rel-close:hover { background: var(--gold); color: #1a1406; }
+@media (max-width: 600px) {
+  .rel-modal { padding: 12px; }
+  .rel-dialog { max-height: calc(100vh - 24px); }
+  .rel-dbody { padding: 18px 18px 22px; }
+  .rel-dimg { aspect-ratio: 16 / 9; max-height: none; }
+  .rel-dbody .rel-title { font-size: 19px; }
+  .rel-dbody p { font-size: 14.5px; }
+}
+.rel-title { font-family: var(--font-serif); font-size: 19px; text-align: center; margin-bottom: 12px; }
+.rel-title span { color: var(--gold); font-size: .7em; margin: 0 .4em; vertical-align: middle; }
+.rel-body p { font-size: 14.5px; color: var(--muted); line-height: 1.85; margin-bottom: 10px; }
+.rel-body p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) { .rels { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .rel-preview { font-size: 13.5px; } .rel-body { padding: 16px; } .rel-body p { font-size: 13.5px; } .rel-name { font-size: 12.5px; } }
+
+/* 사역마 계약 */
+.contract {
+  position: relative; background: var(--card); border: 2px solid var(--gold);
+  box-shadow: inset 0 0 0 6px rgba(255,255,255,.05), inset 0 0 0 7px var(--gold-light), 0 16px 40px rgba(0,6,20,.3);
+}
+.contract-img { aspect-ratio: 1920 / 1088; background-size: cover; background-position: center; border-bottom: 1px solid var(--line); }
+.contract-body { padding: clamp(28px, 5vw, 52px) clamp(18px, 5vw, 52px); text-align: center; }
+.contract-body .panel-lead { white-space: pre-line; }
+.c-steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 34px; }
+.c-steps li { position: relative; }
+.c-steps li:not(:last-child)::after { content: "›"; position: absolute; right: -22px; top: 10px; font-size: 28px; color: var(--gold); line-height: 1; }
+.c-steps p { font-family: var(--font-serif); font-weight: 700; font-size: 15.5px; line-height: 1.6; white-space: pre-line; }
+.risks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; text-align: left; }
+.risk { padding: 20px 22px; border: 1px solid rgba(220,110,110,.45); background: rgba(140,30,40,.14); border-left: 3px solid #c8565c; }
+.risk strong { display: block; font-family: var(--font-serif); font-size: 16.5px; color: #f1b6b6; margin-bottom: 6px; }
+.risk p { font-size: 14.5px; color: var(--ink); line-height: 1.8; }
+@media (max-width: 700px) {
+  .c-steps { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .c-steps li:not(:last-child)::after { content: "⌄"; right: auto; left: 50%; top: auto; bottom: -36px; transform: translateX(-50%); font-size: 22px; }
+  .risks { grid-template-columns: minmax(0, 1fr); }
+  .risk { padding: 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -873,6 +978,38 @@ window.SITE = {
       intro: "학생과 계약한 사역마들입니다. 계약자를 누르면 해당 학생으로 이동합니다."
     },
     {
+      id: "contract",
+      title: "사역마 계약",
+      subtitle: "CONTRACT",
+      nav: "계약",
+      type: "contract",
+      image: "assets/contract.jpg",
+      lead: "마력석에서 소환한 사역마는 기본적으로 자연의 인물.\n소환을 진행한 마법사는 그 사역마와 계약을 성립해야 된다.",
+      steps: ["마법사의 마력을\n사역마에게 주입", "사역마 내면의\n마력 각성", "각성 성공 시\n계약 성립"],
+      risksTitle: "계약의 대가",
+      risks: [
+        { head: "마법사가 사망할 경우", body: "사역마는 점차 마력을 잃으며 천천히 소멸된다." },
+        { head: "사역마가 사망할 경우", body: "마법사는 마력을 제어하지 못할 만큼 폭주하여 영구적인 신체 장애, 마력회로 파괴, 심하면 죽음까지 갈 수 있다." }
+      ]
+    },
+    {
+      id: "relations",
+      title: "인물 관계도",
+      subtitle: "RELATIONSHIPS",
+      nav: "관계도",
+      type: "relations",
+      items: [
+        { a: "바네사", b: "헤이즈", image: "assets/rel1.jpg", text: ["바네사가 아카데미를 졸업 후, 교수진으로 바로 임명 됐을 무렵 아카데미 주변 고아원에서 8살의 헤이즈를 발견. 이윽고 헤이즈를 데려와 교장선생님께 허락을 받고 바네사의 기숙사에서 헤이즈를 키움.", "시간이 흘러 바네사는 헤이즈의 과거와 혈통 관련으로 알게 되었고, 마력이 없는 걸 진작 눈치 챈 바네사지만 그녀를 아카데미의 일원으로서 성장 시키길 다짐.", "아카데미 입학식날 마력석을 집은 헤이즈는 반응이 없는 게 정상이지만 바네사가 아무도 모르게 마력을 소량 주입하여 헤이즈의 사역마를 소환시킴.", "헤이즈의 카타나는 바네사가 직접 전설적인 도공에게 부탁했음. 칼날이 무뎌지지 않고, 마력을 상쇄 시킬 수 있는 특수한 카타나를 바네사가 직접 선물하였다."] },
+        { a: "베로니카", b: "바네사", image: "assets/rel2.jpg", text: ["초대 마법사 베로니카의 친가 혈통 바네사. 지배 마법이 매우 우수하게 보존 된 바네사 가문은 3대 가문으로서 완벽했으며, 현재의 바네사의 마력도 베로니카와 거의 동일할 정도의 능력을 지녔음."] },
+        { a: "세리아", b: "레이스", image: "assets/rel3.jpg", text: ["레이스의 선글라스는 세리아가 빛마법으로 특수하게 제작해준 선배를 향한 마음이다.", "특수제작한 선글라스는 레이스의 많은 마력의 조작을 서포팅 해줬으며, 그 계기로 세리아와 레이스는 선후배이자 친구 관계로도 발전하였다."] },
+        { a: "레이스", b: "에르시아", image: "assets/rel4.jpg", text: ["에르시아와 레이스는 가치관이 180도 다름. 자유를 택한 영혼과 규율과 명예를 중요시하는 영혼.", "가끔 마주칠 때 마다 툭툭 거려도 둘의 합은 아카데미 역사상 마법사들끼리의 합동 중에선 최강이다.", "레이스의 실력을 에르시아도 인정했으며, 에르시아는 레이스가 차기 학생회장이 되길 마음속으로 바라고 있기도 하다."] },
+        { a: "헤이즈", b: "에르시아", image: "assets/rel5.jpg", text: ["서로 근접무기를 다루는 만큼 서로에게 관심도가 높지만 둘다 묵묵한 성격인지라 누가 먼저 말을 건네진 않고 있다.", "하지만 서로 눈여겨 보고 있으며, 에르시아는 마력이 없는 헤이즈가 다른 마법사들의 경쟁을 뚫고 아카데미에 입학한 것이 매우 대단하다고 생각함. 헤이즈는 순수하게 에르시아의 전투를 보고 배우고 싶어함."] },
+        { a: "헤이즈", b: "레이스", image: "assets/rel6.jpg", text: ["마수와 고전 중이던 헤이즈를 도와준 레이스. 레이스의 도움에 헤이즈는 먼저 다가가 처음으로 고맙다는 말을 건넴.", "그 이후 서로는 아카데미에서 자주 마주쳤으며, 지금은 개인적으로 연락을 하는 사이까지 발전했다.", "레이스도 헤이즈의 재능을 인정하는 모양이며, 마력이 없는 순수 힘임에도 자신의 마력과 비슷한 수준의 강함을 가졌다고 생각하니 조금 소름 끼쳐 하기도 한다."] },
+        { a: "헤이즈", b: "세리아", image: "assets/rel7.jpg", text: ["아카데미 상공에서 지내는 세리아를 아직까지 마주치진 못했다. 서로의 이름만 알고 있는 정도."] },
+        { a: "세리아", b: "에르시아", image: "assets/rel8.jpg", text: ["세리아의 빛 마법은 창조를 하거나, 생성 할 수 있을 정도의 마력을 보고 에르시아는 많이 신기해 했다. 에르시아의 창도 세리아가 자신의 빛으로 만들어 준 것.", "또 밝은 성격의 세리아를 에르시아는 긍정적으로 바라보고 있으며, 세리아의 곁에 있는 에르시아는 아주 가끔 미소를 짓기도 한다."] }
+      ]
+    },
+    {
       id: "argentium",
       theme: "argentium",
       divider: "또 하나의 아카데미",
@@ -1050,6 +1187,28 @@ window.SITE = {
           ${!isFam && t.intro ? `<p class="sec-intro">${esc(t.intro)}</p>` : ""}${isFam
             ? ((t.items || []).some((it) => it.familiar) ? famCardsHTML(t.items || [], j, sec.source, t.label) : `<p class="sec-intro">아직 공개된 사역마가 없습니다.</p>`)
             : cardsHTML(t.items || [], `stu-${j}`, famSec)}</div>`).join("");
+    } else if (sec.type === "contract") {
+      html += `<div class="contract">
+        <div class="contract-img" data-src="${esc(sec.image)}"></div>
+        <div class="contract-body">
+          <p class="panel-lead">${esc(sec.lead)}</p>
+          <ol class="c-steps">${(sec.steps || []).map((st, j) => `<li><span class="step-no">${j + 1}</span><p>${esc(st)}</p></li>`).join("")}</ol>
+          <h3 class="panel-sub">${esc(sec.risksTitle)}</h3>
+          <div class="risks">${(sec.risks || []).map((r) => `<div class="risk"><strong>${esc(r.head)}</strong><p>${esc(r.body)}</p></div>`).join("")}</div>
+        </div>
+      </div>`;
+    } else if (sec.type === "relations") {
+      html += `<div class="rels">` + items.map((it) => `
+        <article class="rel" tabindex="0" role="button" aria-label="${esc(it.a)}와 ${esc(it.b)} 관계 자세히 보기">
+          <div class="rel-img" data-src="${esc(it.image)}">
+            <span class="rel-name l">${esc(it.a)}</span><span class="rel-name r">${esc(it.b)}</span>
+          </div>
+          <div class="rel-body">
+            <h3 class="rel-title">${esc(it.a)} <span>✦</span> ${esc(it.b)}</h3>
+            <p class="rel-preview">${esc((it.text || []).join(" "))}</p>
+            <span class="rel-more">눌러서 자세히 보기 ›</span>
+          </div>
+        </article>`).join("") + `</div>`;
     } else if (sec.type === "plots") {
       const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
       html += `<div class="plots">` + items.map((it) => {
@@ -1091,7 +1250,7 @@ window.SITE = {
       const panel = el.querySelector(`.tab-panel[data-p="${b.dataset.t}"]`);
       if (panel && b.classList.contains("pic")) setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     }));
-    el.querySelectorAll(".card-img, .mage-img:not(.lock-img), .pic-img, .fam-img, .plot-img").forEach((c) => setBg(c, c.dataset.src));
+    el.querySelectorAll(".card-img, .mage-img:not(.lock-img), .pic-img, .fam-img, .plot-img, .rel-img, .contract-img").forEach((c) => setBg(c, c.dataset.src));
 
     const a = document.createElement("a");
     a.href = "#" + id;
@@ -1115,6 +1274,41 @@ window.SITE = {
       target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash");
     }, 120);
   });
+
+  // 관계도: 누르면 크게 열림
+  const relSec = (S.sections || []).find((x) => x.type === "relations");
+  if (relSec) {
+    const modal = document.createElement("div");
+    modal.className = "rel-modal"; modal.hidden = true;
+    modal.innerHTML = `<div class="rel-dialog" role="dialog" aria-modal="true">
+      <button type="button" class="rel-close" aria-label="닫기">✕</button>
+      <div class="rel-dimg"></div><div class="rel-dbody"></div></div>`;
+    document.body.appendChild(modal);
+    const dimg = modal.querySelector(".rel-dimg"), dbody = modal.querySelector(".rel-dbody");
+    let last = null;
+    const open = (j, from) => {
+      const it = relSec.items[j]; if (!it) return;
+      last = from;
+      dimg.style.backgroundImage = `url("${it.image}")`;
+      dimg.innerHTML = `<span class="rel-name l">${esc(it.a)}</span><span class="rel-name r">${esc(it.b)}</span>`;
+      dbody.innerHTML = `<h3 class="rel-title">${esc(it.a)} <span>✦</span> ${esc(it.b)}</h3>` + (it.text || []).map((t) => `<p>${esc(t)}</p>`).join("");
+      modal.hidden = false; requestAnimationFrame(() => modal.classList.add("show"));
+      document.body.classList.add("modal-open");
+      modal.querySelector(".rel-dialog").scrollTop = 0;
+      modal.querySelector(".rel-close").focus();
+    };
+    const close = () => {
+      modal.classList.remove("show"); document.body.classList.remove("modal-open");
+      setTimeout(() => { modal.hidden = true; }, 300);
+      if (last) last.focus();
+    };
+    document.querySelectorAll(".rel").forEach((card, j) => {
+      card.addEventListener("click", () => open(j, card));
+      card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(j, card); } });
+    });
+    modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest(".rel-close")) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) close(); });
+  }
 
   // 별
   const stars = $("stars");
@@ -1168,7 +1362,7 @@ window.SITE = {
   });
 
   // 테두리를 따라 도는 빛
-  document.querySelectorAll(".frame, .cover-content, .banner, .mage, .card, .text-item, .reason, .panel, .plot").forEach((el, k) => {
+  document.querySelectorAll(".frame, .cover-content, .banner, .mage, .card, .text-item, .reason, .panel, .plot, .rel, .contract").forEach((el, k) => {
     const o = document.createElement("span");
     o.className = "orbit";
     o.style.animationDelay = (-(k * 1.3) % 8).toFixed(2) + "s";
